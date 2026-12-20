@@ -70,6 +70,32 @@
                 <strong>Мајстор:</strong>
                 <span th:text="${ponuda.imeMajstor() + ' ' + ponuda.prezimeMajstor()}"></span>
             </p>
+            <p>
+                <strong>Локација:</strong>
+                <span th:text="${ponuda.lokacijaRabotenje()}"></span>
+            </p>
+
+            <p>
+                <strong>Искуство:</strong>
+                <span th:text="${ponuda.godiniIskustvo()} + ' години'"></span>
+            </p>
+
+            <p>
+                <strong>За мајсторот:</strong>
+                <span th:text="${ponuda.opisMajstor()}"></span>
+            </p>
+
+            <p>
+                <strong>Просечна оценка:</strong>
+
+                <span th:if="${ponuda.prosecnaOcena() != null}"
+                      th:text="${ponuda.prosecnaOcena()} + ' / 5'">
+    </span>
+
+                <span th:if="${ponuda.prosecnaOcena() == null}">
+        Сè уште нема оценки
+    </span>
+            </p>
 
             <p>
                 <strong>Времетраење:</strong>

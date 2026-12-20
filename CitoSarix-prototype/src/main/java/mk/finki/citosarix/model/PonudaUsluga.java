@@ -10,6 +10,11 @@ public record PonudaUsluga(
         String prezimeMajstor,
         BigDecimal orientacionaCena,
         Integer procenetoVremetraenje,
-        String opisPonuda
+        String opisPonuda,
+        Long majstorId,
+        String opisMajstor,
+        Integer godiniIskustvo,
+        String lokacijaRabotenje,
+        BigDecimal prosecnaOcena
 ) {
 }
