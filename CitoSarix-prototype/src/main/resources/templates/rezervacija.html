@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Резервација | CitoSarix</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header>
+    <a class="brand" href="/">Cito<span>Sarix</span></a>
+</header>
+
+<main>
+
+    <a th:href="@{/uslugi}">&larr; Назад кон услуги</a>
+
+    <h1>Резервирај услуга</h1>
+
+    <div class="status success"
+         th:if="${success != null}"
+         th:text="${success}">
+    </div>
+
+    <div class="status failure"
+         th:if="${error != null}"
+         th:text="${error}">
+    </div>
+
+    <section class="panel">
+
+        <h2>Изберете датум</h2>
+
+        <form method="get"
+              th:action="@{/rezervacija/{id}(id=${ponudaId})}"
+              class="filter-form">
+
+            <div class="filter-field">
+
+                <label for="datum">Датум на резервација</label>
+
+                <input type="date"
+                       id="datum"
+                       name="datum"
+                       th:value="${datum}"
+                       th:min="${denes}"
+                       required>
+
+            </div>
+
+            <button type="submit" class="button">
+                Прикажи термини
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Достапни термини</h2>
+
+        <p th:if="${#lists.isEmpty(termini)}">
+            Нема достапни термини за избраниот датум.
+        </p>
+
+        <div class="time-slots">
+
+            <form method="post"
+                  th:action="@{/rezervacija/{id}(id=${ponudaId})}"
+                  th:unless="${#lists.isEmpty(termini)}">
+
+                <input type="hidden" name="datum" th:value="${datum}">
+
+                <div class="time-slots">
+
+                    <label th:each="termin : ${termini}">
+
+                        <input type="radio"
+                               name="termin"
+                               th:value="${termin.rasporedId().toString() + ';' + termin.pochetok().toString()}">
+
+                        <span class="time-slot"
+                              th:text="${termin.pochetok().toLocalTime()
+                            + ' – ' + termin.kraj().toLocalTime()}">
+            </span>
+
+                    </label>
+
+                </div>
+
+                <div class="reservation-fields">
+
+                    <div class="filter-field">
+                        <label for="ulica">Улица</label>
+                        <input type="text" id="ulica" name="ulica"
+                               maxlength="128" required>
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="broj">Број</label>
+                        <input type="text" id="broj" name="broj"
+                               maxlength="20" required>
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="grad">Град</label>
+                        <input type="text" id="grad" name="grad"
+                               maxlength="128" required>
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="opisProblem">Опис на проблемот</label>
+
+                        <textarea id="opisProblem"
+                                  name="opisProblem"
+                                  rows="4"
+                                  maxlength="500"
+                                  placeholder="Опишете го проблемот..."></textarea>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="button">
+                    Испрати барање за резервација
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

@@ -109,6 +109,10 @@
             <div class="price"
                  th:text="${ponuda.orientacionaCena()} + ' ден.'">
             </div>
+            <a class="button"
+               th:href="@{/rezervacija/{id}(id=${ponuda.ponudaId()})}">
+                Резервирај услуга
+            </a>
 
         </article>
 
