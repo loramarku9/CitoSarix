@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CitoSarix | Database connection</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+  <header><a class="brand" href="/">Cito<span>Sarix</span></a></header>
+  <main>
+    <section class="panel">
+      <h1>Database connection</h1>
+      <p class="status" th:classappend="${connected} ? 'success' : 'failure'" th:text="${connected} ? 'Connection successful' : 'Unable to connect'">Not checked</p>
+      <p th:if="${connected}">The database responded to SELECT 1. This does not yet validate the P2 tables.</p>
+      <p th:unless="${connected}">Verify the SSH tunnel and DB_URL, DB_USERNAME and DB_PASSWORD environment variables.</p>
+      <div class="actions">
+        <a class="button" href="/setup/database">Retry</a>
+        <a href="/">Back to setup</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

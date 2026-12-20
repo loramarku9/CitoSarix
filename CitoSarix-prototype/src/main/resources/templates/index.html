@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CitoSarix | Development starter</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+  <header><a class="brand" href="/">Cito<span>Sarix</span></a></header>
+  <main>
+    <section class="panel">
+      <p class="eyebrow">Development setup</p>
+      <h1>Handyman services,<br>one step closer.</h1>
+      <p>The project foundation is ready. Connect your PostgreSQL database before implementing the P3 use cases.</p>
+      <a class="button" th:href="@{/setup/database}" href="/setup/database">Test database connection &rarr;</a>
+    </section>
+    <section class="info">
+      <h2>Next steps</h2>
+      <ol>
+        <li>Configure the database connection.</li>
+        <li>Confirm the latest P2 schema and sample data.</li>
+        <li>Add the team's initial implementation of UC0003.</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>
