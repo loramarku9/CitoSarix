@@ -15,7 +15,7 @@ public class PonudaUslugaRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public List<PonudaUsluga> findAll() {
+    public List<PonudaUsluga> findAll(String search, String kategorija) {
 
         String sql = """
                 SELECT p.ponuda_id,
@@ -34,19 +34,36 @@ public class PonudaUslugaRepository {
                 JOIN project.korisnici u
                     ON p.majstor_id = u.korisnik_id
                 WHERE p.aktivna = TRUE
+                AND t.naziv ILIKE ?
+                AND (? = '' OR k.naziv = ?)
+                ORDER BY t.naziv
                 """;
 
         return jdbcTemplate.query(sql, (rs, rowNum) ->
-                new PonudaUsluga(
-                        rs.getLong("ponuda_id"),
-                        rs.getString("usluga"),
-                        rs.getString("kategorija"),
-                        rs.getString("ime"),
-                        rs.getString("prezime"),
-                        rs.getBigDecimal("orientaciona_cena"),
-                        rs.getInt("proceneto_vremetraenje"),
-                        rs.getString("opis_ponuda")
-                )
+                        new PonudaUsluga(
+                                rs.getLong("ponuda_id"),
+                                rs.getString("usluga"),
+                                rs.getString("kategorija"),
+                                rs.getString("ime"),
+                                rs.getString("prezime"),
+                                rs.getBigDecimal("orientaciona_cena"),
+                                rs.getInt("proceneto_vremetraenje"),
+                                rs.getString("opis_ponuda")
+                        ),
+                "%" + search + "%",
+                kategorija,
+                kategorija
         );
+    }
+
+    public List<String> findAllKategorii() {
+
+        String sql = """
+            SELECT naziv
+            FROM project.kategorii_uslugi
+            ORDER BY naziv
+            """;
+
+        return jdbcTemplate.queryForList(sql, String.class);
     }
 }

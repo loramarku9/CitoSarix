@@ -15,9 +15,45 @@
 <main>
 
     <h1>Достапни услуги</h1>
+    <form method="get" th:action="@{/uslugi}" class="filter-form">
+
+        <div class="filter-field">
+            <label for="search">Пребарај услуга</label>
+            <input type="text"
+                   id="search"
+                   name="search"
+                   placeholder="Внесете назив на услуга..."
+                   th:value="${search}">
+        </div>
+
+        <div class="filter-field">
+            <label for="kategorija">Категорија</label>
+
+            <select id="kategorija" name="kategorija">
+
+                <option value="">Сите категории</option>
+
+                <option th:each="kat : ${kategorii}"
+                        th:value="${kat}"
+                        th:text="${kat}"
+                        th:selected="${kat == izbranaKategorija}">
+                </option>
+
+            </select>
+        </div>
+
+        <button type="submit" class="button">Пребарај</button>
+
+        <a th:href="@{/uslugi}" class="reset-link">
+            Исчисти
+        </a>
+
+    </form>
+
+    <p th:text="'Пронајдени услуги: ' + ${#lists.size(ponudi)}"></p>
 
     <p th:if="${#lists.isEmpty(ponudi)}">
-        Во моментов нема достапни услуги.
+        Не се пронајдени услуги кои одговараат на вашето пребарување.
     </p>
 
     <div class="services-grid">

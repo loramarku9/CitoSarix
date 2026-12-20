@@ -15,7 +15,11 @@ public class PonudaUslugaService {
         this.repository = repository;
     }
 
-    public List<PonudaUsluga> findAll() {
-        return repository.findAll();
+    public List<PonudaUsluga> findAll(String search, String kategorija) {
+        return repository.findAll(search, kategorija);
+    }
+
+    public List<String> findAllKategorii() {
+        return repository.findAllKategorii();
     }
 }

@@ -62,3 +62,50 @@ p, li { color:#4b6265; font-size:16px; line-height:1.65; max-width:560px; }
     margin-top: auto;
     padding-top: 20px;
 }
+.filter-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 24px;
+    background: white;
+    border: 1px solid #dbe6e1;
+    border-radius: 16px;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-field label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.filter-field input,
+.filter-field select {
+    font: inherit;
+    padding: 12px;
+    border: 1px solid #dbe6e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #18363b;
+    width: 100%;
+}
+
+.filter-form .button {
+    border: none;
+    cursor: pointer;
+    margin: 0;
+    font-size: 16px;
+}
+
+.reset-link {
+    color: #197c65;
+    padding: 12px 0;
+    font-weight: 600;
+}
