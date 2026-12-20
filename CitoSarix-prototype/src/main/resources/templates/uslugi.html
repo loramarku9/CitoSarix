@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Услуги | CitoSarix</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header>
+    <a class="brand" href="/">Cito<span>Sarix</span></a>
+</header>
+
+<main>
+
+    <h1>Достапни услуги</h1>
+
+    <p th:if="${#lists.isEmpty(ponudi)}">
+        Во моментов нема достапни услуги.
+    </p>
+
+    <div class="services-grid">
+
+        <article class="service-card" th:each="ponuda : ${ponudi}">
+
+            <span class="category"
+                  th:text="${ponuda.kategorija()}">
+            </span>
+
+            <h2 th:text="${ponuda.nazivUsluga()}"></h2>
+
+            <p>
+                <strong>Мајстор:</strong>
+                <span th:text="${ponuda.imeMajstor() + ' ' + ponuda.prezimeMajstor()}"></span>
+            </p>
+
+            <p>
+                <strong>Времетраење:</strong>
+                <span th:text="${ponuda.procenetoVremetraenje()} + ' мин.'"></span>
+            </p>
+
+            <p th:if="${ponuda.opisPonuda() != null}"
+               th:text="${ponuda.opisPonuda()}">
+            </p>
+
+            <div class="price"
+                 th:text="${ponuda.orientacionaCena()} + ' ден.'">
+            </div>
+
+        </article>
+
+    </div>
+
+</main>
+
+</body>
+</html>

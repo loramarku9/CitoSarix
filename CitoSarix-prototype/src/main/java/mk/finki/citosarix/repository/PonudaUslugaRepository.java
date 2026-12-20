@@ -1,0 +1,52 @@
+package mk.finki.citosarix.repository;
+
+import mk.finki.citosarix.model.PonudaUsluga;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public class PonudaUslugaRepository {
+
+    private final JdbcTemplate jdbcTemplate;
+
+    public PonudaUslugaRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    public List<PonudaUsluga> findAll() {
+
+        String sql = """
+                SELECT p.ponuda_id,
+                       t.naziv AS usluga,
+                       k.naziv AS kategorija,
+                       u.ime,
+                       u.prezime,
+                       p.orientaciona_cena,
+                       p.proceneto_vremetraenje,
+                       p.opis_ponuda
+                FROM project.ponudi_uslugi p
+                JOIN project.tipovi_uslugi t
+                    ON p.tip_usluga_id = t.tip_usluga_id
+                JOIN project.kategorii_uslugi k
+                    ON t.kategorija_id = k.kategorija_id
+                JOIN project.korisnici u
+                    ON p.majstor_id = u.korisnik_id
+                WHERE p.aktivna = TRUE
+                """;
+
+        return jdbcTemplate.query(sql, (rs, rowNum) ->
+                new PonudaUsluga(
+                        rs.getLong("ponuda_id"),
+                        rs.getString("usluga"),
+                        rs.getString("kategorija"),
+                        rs.getString("ime"),
+                        rs.getString("prezime"),
+                        rs.getBigDecimal("orientaciona_cena"),
+                        rs.getInt("proceneto_vremetraenje"),
+                        rs.getString("opis_ponuda")
+                )
+        );
+    }
+}
