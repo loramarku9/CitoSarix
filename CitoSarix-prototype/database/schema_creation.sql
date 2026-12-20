@@ -1,4 +1,5 @@
-DROP SCHEMA IF EXISTS project CASCADE;
+
+-- DROP SCHEMA IF EXISTS project CASCADE;
 CREATE SCHEMA project;
 
 SET search_path TO project;
