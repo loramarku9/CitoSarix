@@ -3,10 +3,12 @@ package mk.finki.citosarix.repository;
 import mk.finki.citosarix.model.Termin;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import mk.finki.citosarix.model.BaranjeRezervacija;
+import java.math.BigDecimal;
+import java.time.LocalTime;
 
 @Repository
 public class RezervacijaRepository {
@@ -216,5 +218,126 @@ public class RezervacijaRepository {
         );
 
         return ids.isEmpty() ? null : ids.get(0);
+    }
+    public List<BaranjeRezervacija> findBaranja(Long majstorId) {
+
+        String sql = """
+            SELECT r.rezervacija_id,
+                   k.ime,
+                   k.prezime,
+                   t.naziv,
+                   r.opis_problem,
+                   r.ulica,
+                   r.broj,
+                   r.grad,
+                   r.datum_pochetok,
+                   r.vreme_pochetok,
+                   r.proceneto_vremetraenje,
+                   p.orientaciona_cena
+            FROM project.rezervacii r
+            JOIN project.ponudi_uslugi p USING (ponuda_id)
+            JOIN project.tipovi_uslugi t USING (tip_usluga_id)
+            JOIN project.korisnici k
+                ON r.klient_id = k.korisnik_id
+            WHERE p.majstor_id = ?
+            AND r.status = 'VO_ISCEKUVANJE'
+            ORDER BY r.datum_kreiranje DESC
+            """;
+
+        return jdbcTemplate.query(sql, (rs, rowNum) ->
+                        new BaranjeRezervacija(
+                                rs.getLong("rezervacija_id"),
+                                rs.getString("ime"),
+                                rs.getString("prezime"),
+                                rs.getString("naziv"),
+                                rs.getString("opis_problem"),
+                                rs.getString("ulica"),
+                                rs.getString("broj"),
+                                rs.getString("grad"),
+                                rs.getObject("datum_pochetok", LocalDate.class),
+                                rs.getObject("vreme_pochetok", LocalTime.class),
+                                rs.getInt("proceneto_vremetraenje"),
+                                rs.getBigDecimal("orientaciona_cena")
+                        ),
+                majstorId
+        );
+    }
+
+    public boolean predloziPonuda(
+            Long rezervacijaId,
+            Long majstorId,
+            BigDecimal cena,
+            Integer vremetraenje) {
+
+        String sql = """
+            WITH promeneta AS (
+                UPDATE project.rezervacii r
+                SET proceneta_cena = ?,
+                    proceneto_vremetraenje = ?,
+                    status = 'CEKA_POTVRDA_OD_KLIENT'
+                FROM project.ponudi_uslugi p
+                WHERE r.ponuda_id = p.ponuda_id
+                AND p.majstor_id = ?
+                AND r.rezervacija_id = ?
+                AND r.status IN (
+                    'VO_ISCEKUVANJE',
+                    'CEKA_POTVRDA_OD_KLIENT'
+                )
+                RETURNING r.rezervacija_id,
+                          r.klient_id,
+                          r.proceneta_cena,
+                          r.proceneto_vremetraenje
+            )
+            INSERT INTO project.izvestuvanja (
+                primac_id,
+                rezervacija_id,
+                naslov,
+                poraka,
+                tip
+            )
+            SELECT klient_id,
+                   rezervacija_id,
+                   'Nova ponuda za rezervacija',
+                   CONCAT('Predlozena cena: ', proceneta_cena,
+                          ' denari. Vremetraenje: ',
+                          proceneto_vremetraenje, ' minuti.'),
+                   'PONUDA_REZERVACIJA'
+            FROM promeneta
+            """;
+
+        return jdbcTemplate.update(
+                sql, cena, vremetraenje, majstorId, rezervacijaId
+        ) > 0;
+    }
+
+    public boolean odbijBaranje(Long rezervacijaId, Long majstorId) {
+
+        String sql = """
+            WITH promeneta AS (
+                UPDATE project.rezervacii r
+                SET status = 'ODBIENA'
+                FROM project.ponudi_uslugi p
+                WHERE r.ponuda_id = p.ponuda_id
+                AND p.majstor_id = ?
+                AND r.rezervacija_id = ?
+                AND r.status = 'VO_ISCEKUVANJE'
+                RETURNING r.rezervacija_id, r.klient_id
+            )
+            INSERT INTO project.izvestuvanja (
+                primac_id,
+                rezervacija_id,
+                naslov,
+                poraka,
+                tip
+            )
+            SELECT klient_id,
+                   rezervacija_id,
+                   'Odbieno baranje',
+                   'Majstorot go odbi baranjeto za rezervacija.',
+                   'ODLUKA_REZERVACIJA'
+            FROM promeneta
+            """;
+
+        return jdbcTemplate.update(sql, majstorId, rezervacijaId) > 0;
     }
 }

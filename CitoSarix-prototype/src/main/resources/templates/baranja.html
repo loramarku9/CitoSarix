@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Барања за резервација | CitoSarix</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+
+<header>
+    <a class="brand" href="/">Cito<span>Sarix</span></a>
+</header>
+
+<main>
+
+    <h1>Пристигнати барања</h1>
+
+    <div class="status success"
+         th:if="${success != null}"
+         th:text="${success}">
+    </div>
+
+    <div class="status failure"
+         th:if="${error != null}"
+         th:text="${error}">
+    </div>
+
+    <p th:if="${#lists.isEmpty(baranja)}">
+        Нема нови барања за резервација.
+    </p>
+
+    <article class="panel" th:each="baranje : ${baranja}">
+
+        <h2 th:text="${baranje.usluga()}"></h2>
+
+        <span class="category">Во исчекување</span>
+
+        <p>
+            <strong>Број на резервација:</strong>
+            <span th:text="${baranje.rezervacijaId()}"></span>
+        </p>
+
+        <p>
+            <strong>Клиент:</strong>
+            <span th:text="${baranje.imeKlient() + ' ' + baranje.prezimeKlient()}"></span>
+        </p>
+
+        <p>
+            <strong>Адреса:</strong>
+            <span th:text="${baranje.ulica() + ' ' + baranje.broj() + ', ' + baranje.grad()}"></span>
+        </p>
+
+        <p>
+            <strong>Датум:</strong>
+            <span th:text="${baranje.datum()}"></span>
+        </p>
+
+        <p>
+            <strong>Време:</strong>
+            <span th:text="${baranje.vreme()}"></span>
+        </p>
+
+        <p>
+            <strong>Опис на проблемот:</strong>
+            <span th:text="${baranje.opisProblem()}"></span>
+        </p>
+
+        <hr>
+
+        <h2>Предложи понуда</h2>
+
+        <form method="post"
+              th:action="@{/majstor/baranja/{id}/ponuda(id=${baranje.rezervacijaId()})}"
+              class="filter-form">
+
+            <div class="filter-field">
+                <label th:for="|cena-${baranje.rezervacijaId()}|">
+                    Предложена цена (ден.)
+                </label>
+
+                <input type="number"
+                       th:id="|cena-${baranje.rezervacijaId()}|"
+                       name="cena"
+                       min="0"
+                       max="9999999.99"
+                       step="0.01"
+                       th:value="${baranje.orientacionaCena()}"
+                       required>
+            </div>
+
+            <div class="filter-field">
+                <label th:for="|vreme-${baranje.rezervacijaId()}|">
+                    Времетраење (мин.)
+                </label>
+
+                <input type="number"
+                       th:id="|vreme-${baranje.rezervacijaId()}|"
+                       name="vremetraenje"
+                       min="1"
+                       th:value="${baranje.procenetoVremetraenje()}"
+                       required>
+            </div>
+
+            <button type="submit" class="button">
+                Испрати понуда
+            </button>
+
+        </form>
+
+        <form method="post"
+              th:action="@{/majstor/baranja/{id}/odbij(id=${baranje.rezervacijaId()})}">
+
+            <button type="submit" class="reject-button">
+                Одбиј барање
+            </button>
+
+        </form>
+
+    </article>
+
+</main>
+
+</body>
+</html>

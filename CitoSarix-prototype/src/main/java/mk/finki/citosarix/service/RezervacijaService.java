@@ -7,6 +7,8 @@ import java.time.LocalDateTime;
 
 import java.time.LocalDate;
 import java.util.List;
+import mk.finki.citosarix.model.BaranjeRezervacija;
+import java.math.BigDecimal;
 
 @Service
 public class RezervacijaService {
@@ -58,5 +60,34 @@ public class RezervacijaService {
                 broj,
                 grad
         );
+    }
+
+    public List<BaranjeRezervacija> findBaranja(Long majstorId) {
+        return repository.findBaranja(majstorId);
+    }
+
+    public boolean predloziPonuda(
+            Long rezervacijaId,
+            Long majstorId,
+            BigDecimal cena,
+            Integer vremetraenje) {
+
+        if (cena == null
+                || cena.signum() < 0
+                || cena.compareTo(new BigDecimal("9999999.99")) > 0
+                || cena.stripTrailingZeros().scale() > 2
+                || vremetraenje == null
+                || vremetraenje <= 0) {
+
+            return false;
+        }
+
+        return repository.predloziPonuda(
+                rezervacijaId, majstorId, cena, vremetraenje
+        );
+    }
+
+    public boolean odbijBaranje(Long rezervacijaId, Long majstorId) {
+        return repository.odbijBaranje(rezervacijaId, majstorId);
     }
 }
