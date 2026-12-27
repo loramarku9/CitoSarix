@@ -1,8 +1,8 @@
 SET search_path TO project;
 
-TRUNCATE TABLE izvestuvanja, recenzii_kursevi, prisustvo, prijavi_kursevi, sesii_kursevi, kursevi, recenzii_uslugi,
-               rezervacii, rabotni_rasporedi, ponudi_uslugi, tipovi_uslugi, kategorii_uslugi,
-               instruktori, majstori, klienti, korisnici RESTART IDENTITY CASCADE;
+-- TRUNCATE TABLE izvestuvanja, recenzii_kursevi, prisustvo, prijavi_kursevi, sesii_kursevi, kursevi, recenzii_uslugi,
+--                rezervacii, rabotni_rasporedi, ponudi_uslugi, tipovi_uslugi, kategorii_uslugi,
+--                instruktori, majstori, klienti, korisnici RESTART IDENTITY CASCADE;
 
 INSERT INTO korisnici (korisnik_id, ime, prezime, email, lozinka, telefon, datum_registracija, profilna_slika) VALUES
 (1, 'Marko',      'Petrovski',    'marko.petrovski@example.com',      'hash_m1', '070111222', '2025-01-15', 'marko.jpg'),

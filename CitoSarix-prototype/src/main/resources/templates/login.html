@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Најава | CitoSarix</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/layout :: header('login')}"></header>
+
+<main class="login-page">
+
+    <section class="login-card">
+
+        <div class="login-heading">
+            <h1>Добредојдовте назад.</h1>
+
+            <p>Најавете се на вашата CitoSarix сметка.</p>
+        </div>
+
+        <div class="status failure"
+             role="alert"
+             th:if="${param.error != null}">
+            Невалидна е-пошта или лозинка.
+        </div>
+
+        <form method="post"
+              th:action="@{/login}"
+              class="login-form">
+
+            <div class="filter-field">
+
+                <label for="email">Е-пошта</label>
+
+                <input type="email"
+                       id="email"
+                       name="email"
+                       placeholder="name@example.com"
+                       autocomplete="username"
+                       required>
+
+            </div>
+
+            <div class="filter-field">
+
+                <label for="lozinka">Лозинка</label>
+
+                <input type="password"
+                       id="lozinka"
+                       name="lozinka"
+                       placeholder="Внесете ја вашата лозинка"
+                       autocomplete="current-password"
+                       required>
+
+            </div>
+
+            <button type="submit" class="button">
+                Најави се →
+            </button>
+
+        </form>
+
+        <a class="back-link" th:href="@{/}">
+            ← Назад кон почетна
+        </a>
+
+    </section>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

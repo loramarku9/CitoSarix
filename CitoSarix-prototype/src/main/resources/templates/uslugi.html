@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Услуги | CitoSarix</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/layout :: header('services')}"></header>
+
+<main>
+
+    <section class="page-heading">
+        <h1>Пронајдете услуга</h1>
+        <p>
+            Прегледајте ги достапните услуги и
+            изберете го соодветниот мајстор.
+        </p>
+    </section>
+
+    <form method="get"
+          th:action="@{/uslugi}"
+          class="filter-form">
+
+        <div class="filter-field">
+            <label for="search">Пребарај услуга</label>
+
+            <input type="text"
+                   id="search"
+                   name="search"
+                   placeholder="Која услуга ви е потребна?"
+                   th:value="${search}">
+        </div>
+
+        <div class="filter-field">
+            <label for="kategorija">Категорија</label>
+
+            <select id="kategorija" name="kategorija">
+
+                <option value="">Сите категории</option>
+
+                <option th:each="kat : ${kategorii}"
+                        th:value="${kat}"
+                        th:text="${kat}"
+                        th:selected="${kat == izbranaKategorija}">
+                </option>
+
+            </select>
+        </div>
+
+        <button type="submit" class="button">
+            Пребарај
+        </button>
+
+        <a th:href="@{/uslugi}" class="reset-link">
+            Исчисти
+        </a>
+
+    </form>
+
+    <p class="results-count"
+       th:text="'Пронајдени услуги: ' + ${#lists.size(ponudi)}">
+    </p>
+
+    <div class="empty-state"
+         th:if="${#lists.isEmpty(ponudi)}">
+
+        <h2>Нема пронајдени услуги</h2>
+
+        <p>
+            Обидете се со друг назив или категорија.
+        </p>
+
+        <a class="secondary-button" th:href="@{/uslugi}">
+            Прикажи ги сите услуги
+        </a>
+
+    </div>
+
+    <div class="services-grid">
+
+        <article class="service-card"
+                 th:each="ponuda : ${ponudi}">
+
+            <span class="category"
+                  th:text="${ponuda.kategorija()}">
+            </span>
+
+            <h2 th:text="${ponuda.nazivUsluga()}"></h2>
+
+            <div class="provider-name"
+                 th:text="${ponuda.imeMajstor() + ' ' + ponuda.prezimeMajstor()}">
+            </div>
+
+            <p th:text="${ponuda.lokacijaRabotenje()}"></p>
+
+            <div class="service-meta">
+
+                <div class="meta-item">
+                    <span>Искуство</span>
+
+                    <strong th:text="${ponuda.godiniIskustvo()} + ' години'">
+                    </strong>
+                </div>
+
+                <div class="meta-item">
+                    <span>Времетраење</span>
+
+                    <strong th:text="${ponuda.procenetoVremetraenje()} + ' мин.'">
+                    </strong>
+                </div>
+
+                <div class="meta-item">
+                    <span>Оценка</span>
+
+                    <strong class="rating"
+                            th:if="${ponuda.prosecnaOcena() != null}"
+                            th:text="'★ ' + ${ponuda.prosecnaOcena()} + ' / 10'">
+                    </strong>
+
+                    <strong th:if="${ponuda.prosecnaOcena() == null}">
+                        Нема оценки
+                    </strong>
+                </div>
+
+            </div>
+
+            <p th:if="${ponuda.opisPonuda() != null}"
+               th:text="${ponuda.opisPonuda()}">
+            </p>
+
+            <p>
+                <strong>За мајсторот:</strong>
+                <span th:text="${ponuda.opisMajstor()}"></span>
+            </p>
+
+            <div class="card-bottom">
+
+                <span class="price-label">Ориентациона цена</span>
+
+                <div class="price"
+                     th:text="${ponuda.orientacionaCena()} + ' ден.'">
+                </div>
+
+                <a class="button"
+                   th:href="@{/rezervacija/{id}(id=${ponuda.ponudaId()})}"
+                   th:text="${najavenKorisnik == null}
+        ? 'Најави се за резервација →'
+        : 'Резервирај услуга →'">
+                </a>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
