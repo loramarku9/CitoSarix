@@ -9,6 +9,7 @@ import java.util.List;
 import mk.finki.citosarix.model.BaranjeRezervacija;
 import java.math.BigDecimal;
 import java.time.LocalTime;
+import mk.finki.citosarix.model.MojaRezervacija;
 
 @Repository
 public class RezervacijaRepository {
@@ -222,27 +223,35 @@ public class RezervacijaRepository {
     public List<BaranjeRezervacija> findBaranja(Long majstorId) {
 
         String sql = """
-            SELECT r.rezervacija_id,
-                   k.ime,
-                   k.prezime,
-                   t.naziv,
-                   r.opis_problem,
-                   r.ulica,
-                   r.broj,
-                   r.grad,
-                   r.datum_pochetok,
-                   r.vreme_pochetok,
-                   r.proceneto_vremetraenje,
-                   p.orientaciona_cena
-            FROM project.rezervacii r
-            JOIN project.ponudi_uslugi p USING (ponuda_id)
-            JOIN project.tipovi_uslugi t USING (tip_usluga_id)
-            JOIN project.korisnici k
-                ON r.klient_id = k.korisnik_id
-            WHERE p.majstor_id = ?
-            AND r.status = 'VO_ISCEKUVANJE'
-            ORDER BY r.datum_kreiranje DESC
-            """;
+        SELECT r.rezervacija_id,
+               k.ime,
+               k.prezime,
+               t.naziv,
+               r.opis_problem,
+               r.ulica,
+               r.broj,
+               r.grad,
+               r.datum_pochetok,
+               r.vreme_pochetok,
+               r.proceneto_vremetraenje,
+               p.orientaciona_cena,
+               r.proceneta_cena,
+               r.status
+        FROM project.rezervacii r
+        JOIN project.ponudi_uslugi p USING (ponuda_id)
+        JOIN project.tipovi_uslugi t USING (tip_usluga_id)
+        JOIN project.korisnici k
+            ON r.klient_id = k.korisnik_id
+        WHERE p.majstor_id = ?
+        ORDER BY
+            CASE r.status
+                WHEN 'VO_ISCEKUVANJE' THEN 1
+                WHEN 'CEKA_POTVRDA_OD_KLIENT' THEN 2
+                WHEN 'POTVRDENA' THEN 3
+                ELSE 4
+            END,
+            r.datum_kreiranje DESC
+        """;
 
         return jdbcTemplate.query(sql, (rs, rowNum) ->
                         new BaranjeRezervacija(
@@ -257,7 +266,9 @@ public class RezervacijaRepository {
                                 rs.getObject("datum_pochetok", LocalDate.class),
                                 rs.getObject("vreme_pochetok", LocalTime.class),
                                 rs.getInt("proceneto_vremetraenje"),
-                                rs.getBigDecimal("orientaciona_cena")
+                                rs.getBigDecimal("orientaciona_cena"),
+                                rs.getBigDecimal("proceneta_cena"),
+                                rs.getString("status")
                         ),
                 majstorId
         );
@@ -339,5 +350,191 @@ public class RezervacijaRepository {
             """;
 
         return jdbcTemplate.update(sql, majstorId, rezervacijaId) > 0;
+    }
+
+    public List<MojaRezervacija> findMojiRezervacii(Long klientId) {
+
+        String sql = """
+            SELECT r.rezervacija_id,
+                   t.naziv AS usluga,
+                   k.ime || ' ' || k.prezime AS majstor,
+                   r.datum_pochetok,
+                   r.vreme_pochetok,
+                   r.proceneto_vremetraenje,
+                   r.proceneta_cena,
+                   r.konecna_cena,
+                   r.status
+            FROM project.rezervacii r
+            JOIN project.ponudi_uslugi p USING (ponuda_id)
+            JOIN project.tipovi_uslugi t USING (tip_usluga_id)
+            JOIN project.korisnici k
+                ON p.majstor_id = k.korisnik_id
+            WHERE r.klient_id = ?
+            ORDER BY r.datum_kreiranje DESC
+            """;
+
+        return jdbcTemplate.query(sql, (rs, rowNum) ->
+                new MojaRezervacija(
+                        rs.getLong("rezervacija_id"),
+                        rs.getString("usluga"),
+                        rs.getString("majstor"),
+                        rs.getObject("datum_pochetok", LocalDate.class),
+                        rs.getObject("vreme_pochetok", LocalTime.class),
+                        rs.getInt("proceneto_vremetraenje"),
+                        rs.getBigDecimal("proceneta_cena"),
+                        rs.getBigDecimal("konecna_cena"),
+                        rs.getString("status")
+                ), klientId);
+    }
+
+    public String odlukaZaPonuda(
+            Long rezervacijaId,
+            Long klientId,
+            boolean prifati) {
+
+        List<Long> zakluceni = jdbcTemplate.queryForList("""
+        SELECT m.korisnik_id
+        FROM project.rezervacii r
+        JOIN project.ponudi_uslugi p USING (ponuda_id)
+        JOIN project.majstori m
+            ON m.korisnik_id = p.majstor_id
+        WHERE r.rezervacija_id = ?
+          AND r.klient_id = ?
+          AND r.status = 'CEKA_POTVRDA_OD_KLIENT'
+        FOR UPDATE OF m, r
+        """, Long.class, rezervacijaId, klientId);
+
+        if (zakluceni.isEmpty()) {
+            return null;
+        }
+
+        String sql = """
+        WITH izbor AS (
+            SELECT r.rezervacija_id,
+                   p.majstor_id,
+                   r.raspored_id,
+                   r.datum_pochetok + r.vreme_pochetok AS pochetok,
+                   r.datum_pochetok + r.vreme_pochetok
+                       + r.proceneto_vremetraenje
+                       * INTERVAL '1 minute' AS kraj
+            FROM project.rezervacii r
+            JOIN project.ponudi_uslugi p USING (ponuda_id)
+            WHERE r.rezervacija_id = ?
+              AND r.klient_id = ?
+              AND r.status = 'CEKA_POTVRDA_OD_KLIENT'
+        ),
+        promeneta AS (
+            UPDATE project.rezervacii r
+            SET status = CASE
+
+                WHEN NOT ? THEN 'ODBIENA'
+
+                WHEN i.pochetok > LOCALTIMESTAMP
+
+                AND EXISTS (
+                    SELECT 1
+                    FROM project.rabotni_rasporedi rr
+                    WHERE rr.raspored_id = i.raspored_id
+                      AND rr.majstor_id = i.majstor_id
+                      AND rr.dostapen = TRUE
+                      AND i.pochetok >=
+                          rr.datum_pochetok + rr.vreme_pochetok
+                      AND i.kraj <=
+                          rr.datum_kraj + rr.vreme_kraj
+                )
+
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM project.rezervacii r2
+                    JOIN project.ponudi_uslugi p2 USING (ponuda_id)
+                    WHERE p2.majstor_id = i.majstor_id
+                      AND r2.rezervacija_id <> i.rezervacija_id
+                      AND r2.status IN ('POTVRDENA', 'REALIZIRANA')
+                      AND r2.datum_pochetok + r2.vreme_pochetok
+                          < i.kraj
+                      AND r2.datum_pochetok + r2.vreme_pochetok
+                          + r2.proceneto_vremetraenje
+                          * INTERVAL '1 minute' > i.pochetok
+                )
+
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM project.rabotni_rasporedi rr
+                    WHERE rr.majstor_id = i.majstor_id
+                      AND rr.dostapen = FALSE
+                      AND rr.datum_pochetok + rr.vreme_pochetok
+                          < i.kraj
+                      AND rr.datum_kraj + rr.vreme_kraj
+                          > i.pochetok
+                )
+
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM project.sesii_kursevi s
+                    JOIN project.kursevi k USING (kurs_id)
+                    WHERE k.instruktor_id = i.majstor_id
+                      AND k.status_kurs <> 'OTKAZAN'
+                      AND s.datum_pochetok + s.vreme_pochetok
+                          < i.kraj
+                      AND s.datum_pochetok + s.vreme_pochetok
+                          + s.vremetraenje
+                          * INTERVAL '1 minute' > i.pochetok
+                )
+
+                THEN 'POTVRDENA'
+
+                ELSE 'TERMIN_NEDOSTAPEN'
+
+            END
+            FROM izbor i
+            WHERE r.rezervacija_id = i.rezervacija_id
+            RETURNING r.rezervacija_id,
+                      r.status,
+                      r.klient_id,
+                      i.majstor_id
+        ),
+        izvestuvanje AS (
+            INSERT INTO project.izvestuvanja (
+                primac_id,
+                rezervacija_id,
+                naslov,
+                poraka,
+                tip
+            )
+            SELECT majstor_id,
+                   rezervacija_id,
+                   'Odluka za rezervacija',
+                   CASE status
+                       WHEN 'POTVRDENA'
+                           THEN 'Klientot ja prifati ponudata.'
+                       WHEN 'ODBIENA'
+                           THEN 'Klientot ja odbi ponudata.'
+                       ELSE 'Terminot povekje ne e dostapen.'
+                   END,
+                   'ODLUKA_REZERVACIJA'
+            FROM promeneta
+
+            UNION ALL
+
+            SELECT klient_id,
+                   rezervacija_id,
+                   'Nedostapen termin',
+                   'Izbraniot termin povekje ne e dostapen.',
+                   'ODLUKA_REZERVACIJA'
+            FROM promeneta
+            WHERE status = 'TERMIN_NEDOSTAPEN'
+        )
+        SELECT status FROM promeneta
+        """;
+
+        List<String> statusi = jdbcTemplate.queryForList(
+                sql,
+                String.class,
+                rezervacijaId,
+                klientId,
+                prifati
+        );
+
+        return statusi.isEmpty() ? null : statusi.get(0);
     }
 }

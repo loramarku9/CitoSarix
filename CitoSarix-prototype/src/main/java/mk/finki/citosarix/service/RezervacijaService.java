@@ -9,6 +9,8 @@ import java.time.LocalDate;
 import java.util.List;
 import mk.finki.citosarix.model.BaranjeRezervacija;
 import java.math.BigDecimal;
+import mk.finki.citosarix.model.MojaRezervacija;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RezervacijaService {
@@ -89,5 +91,20 @@ public class RezervacijaService {
 
     public boolean odbijBaranje(Long rezervacijaId, Long majstorId) {
         return repository.odbijBaranje(rezervacijaId, majstorId);
+    }
+    public List<MojaRezervacija> findMojiRezervacii(Long klientId) {
+        return repository.findMojiRezervacii(klientId);
+    }
+    @Transactional
+    public String odlukaZaPonuda(
+            Long rezervacijaId,
+            Long klientId,
+            boolean prifati) {
+
+        return repository.odlukaZaPonuda(
+                rezervacijaId,
+                klientId,
+                prifati
+        );
     }
 }

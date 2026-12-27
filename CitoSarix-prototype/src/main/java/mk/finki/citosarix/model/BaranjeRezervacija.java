@@ -16,6 +16,8 @@ public record BaranjeRezervacija(
         LocalDate datum,
         LocalTime vreme,
         Integer procenetoVremetraenje,
-        BigDecimal orientacionaCena
+        BigDecimal orientacionaCena,
+        BigDecimal procenetaCena,
+        String status
 ) {
 }

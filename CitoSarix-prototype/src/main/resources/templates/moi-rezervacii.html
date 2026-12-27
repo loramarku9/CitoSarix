@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мои резервации | CitoSarix</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+
+<header th:replace="~{fragments/layout :: header('reservations')}"></header>
+
+<main class="narrow-page">
+
+    <section class="page-heading">
+
+        <h1>Мои резервации</h1>
+
+        <p>
+            Прегледајте ги вашите барања,
+            пристигнати понуди и резервации.
+        </p>
+
+    </section>
+    <div class="status success"
+         role="status"
+         th:if="${success != null}"
+         th:text="${success}">
+    </div>
+
+    <div class="status failure"
+         role="alert"
+         th:if="${error != null}"
+         th:text="${error}">
+    </div>
+
+    <div class="empty-state"
+         th:if="${#lists.isEmpty(rezervacii)}">
+
+        <h2>Немате резервации</h2>
+
+        <p>Пронајдете услуга и испратете барање.</p>
+
+        <a th:href="@{/uslugi}" class="button">
+            Прегледај услуги
+        </a>
+
+    </div>
+
+    <article class="panel"
+             th:each="rezervacija : ${rezervacii}">
+
+        <div class="request-header">
+
+            <div>
+                <h2 th:text="${rezervacija.usluga()}"></h2>
+
+                <span class="request-id"
+                      th:text="'Резервација #' + ${rezervacija.rezervacijaId()}">
+                </span>
+            </div>
+
+            <span class="category" th:switch="${rezervacija.status()}">
+
+                <span th:case="'VO_ISCEKUVANJE'">
+                    Во исчекување
+                </span>
+
+                <span th:case="'CEKA_POTVRDA_OD_KLIENT'">
+                    Пристигната понуда
+                </span>
+
+                <span th:case="'POTVRDENA'">
+                    Потврдена
+                </span>
+
+                <span th:case="'ODBIENA'">
+                    Одбиена
+                </span>
+
+                <span th:case="'TERMIN_NEDOSTAPEN'">
+                    Терминот е недостапен
+                </span>
+
+                <span th:case="'REALIZIRANA'">
+                    Реализирана
+                </span>
+
+                <span th:case="'OTKAZANA'">
+                    Откажана
+                </span>
+
+                <span th:case="*"
+                      th:text="${rezervacija.status()}">
+                </span>
+
+            </span>
+
+        </div>
+
+        <div class="details-grid">
+
+            <div>
+                <span class="detail-label">Мајстор</span>
+
+                <div class="detail-value"
+                     th:text="${rezervacija.majstor()}">
+                </div>
+            </div>
+
+            <div>
+                <span class="detail-label">Датум</span>
+
+                <div class="detail-value"
+                     th:text="${rezervacija.datum()}">
+                </div>
+            </div>
+
+            <div>
+                <span class="detail-label">Време</span>
+
+                <div class="detail-value"
+                     th:text="${rezervacija.vreme()}">
+                </div>
+            </div>
+
+            <div>
+                <span class="detail-label">Времетраење</span>
+
+                <div class="detail-value"
+                     th:text="${rezervacija.vremetraenje()} + ' мин.'">
+                </div>
+            </div>
+
+            <div th:if="${rezervacija.procenetaCena() != null}">
+
+                <span class="detail-label">Предложена цена</span>
+
+                <div class="price"
+                     th:text="${rezervacija.procenetaCena()} + ' ден.'">
+                </div>
+
+            </div>
+
+            <div th:if="${rezervacija.konecnaCena() != null}">
+
+                <span class="detail-label">Конечна цена</span>
+
+                <div class="price"
+                     th:text="${rezervacija.konecnaCena()} + ' ден.'">
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="problem-box"
+             th:if="${rezervacija.status() == 'CEKA_POTVRDA_OD_KLIENT'}">
+
+            <strong>Имате нова понуда!</strong>
+
+            <p>
+                Прегледајте ја предложената цена и времетраење
+                пред да ја потврдите резервацијата.
+            </p>
+
+            <div class="actions">
+
+                <form method="post"
+                      th:action="@{/klient/rezervacii/{id}/prifati(id=${rezervacija.rezervacijaId()})}">
+
+                    <button type="submit" class="button">
+                        Прифати понуда
+                    </button>
+
+                </form>
+
+                <form method="post"
+                      th:action="@{/klient/rezervacii/{id}/odbij(id=${rezervacija.rezervacijaId()})}">
+
+                    <button type="submit" class="reject-button">
+                        Одбиј понуда
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </article>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

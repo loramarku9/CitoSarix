@@ -1,34 +1,218 @@
-<!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CitoSarix | Development starter</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CitoSarix | Почетна</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="icon" th:href="@{/css/images/logo.png}">
 </head>
+
 <body>
-  <header><a class="brand" href="/">Cito<span>Sarix</span></a></header>
-  <main>
-    <section class="panel">
-      <p class="eyebrow">Development setup</p>
-      <h1>Handyman services,<br>one step closer.</h1>
-      <p>The project foundation is ready. Connect your PostgreSQL database before implementing the P3 use cases.</p>
-      <a class="button" th:href="@{/setup/database}" href="/setup/database">Test database connection &rarr;</a>
-        <a class="button" th:href="@{/uslugi}">
-            Преглед на услуги &rarr;
-        </a>
-        <a class="button" th:href="@{/majstor/baranja}">
-            Пристигнати барања &rarr;
-        </a>
+
+<header th:replace="~{fragments/layout :: header('home')}"></header>
+
+<main>
+
+    <!-- GUEST HOMEPAGE -->
+
+    <section class="hero" th:if="${najavenKorisnik == null}">
+
+        <div>
+            <p class="eyebrow">Услуги за вашиот дом</p>
+
+            <h1>
+                Вистинскиот мајстор.
+                <span>На вистинското место.</span>
+            </h1>
+
+            <p>
+                Пронајдете услуги за вашиот дом,
+                изберете мајстор и резервирајте термин
+                кој ви одговара.
+            </p>
+
+            <div class="actions">
+
+                <a class="button" th:href="@{/uslugi}">
+                    Прегледај услуги →
+                </a>
+
+                <a class="secondary-button" th:href="@{/login}">
+                    Најави се
+                </a>
+
+            </div>
+        </div>
+
+        <div class="hero-aside">
+
+            <h2>Едноставно до потребната услуга</h2>
+
+            <div class="hero-feature">
+                <div class="feature-icon">⌕</div>
+                <div>
+                    <strong>Пребарување услуги</strong>
+                    <p>Најдете ја потребната услуга.</p>
+                </div>
+            </div>
+
+            <div class="hero-feature">
+                <div class="feature-icon">▦</div>
+                <div>
+                    <strong>Достапни термини</strong>
+                    <p>Изберете датум и време.</p>
+                </div>
+            </div>
+
+            <div class="hero-feature">
+                <div class="feature-icon">✓</div>
+                <div>
+                    <strong>Резервација</strong>
+                    <p>Испратете барање до мајсторот.</p>
+                </div>
+            </div>
+
+        </div>
+
     </section>
-    <section class="info">
-      <h2>Next steps</h2>
-      <ol>
-        <li>Configure the database connection.</li>
-        <li>Confirm the latest P2 schema and sample data.</li>
-        <li>Add the team's initial implementation of UC0003.</li>
-      </ol>
+
+
+    <!-- CLIENT HOMEPAGE -->
+
+    <section class="hero" th:if="${isKlient}">
+
+        <div>
+
+            <p class="eyebrow">Клиентски профил</p>
+
+            <h1>
+                Добредојдовте,
+                <span th:text="${najavenKorisnik.ime}"></span>!
+            </h1>
+
+            <p>
+                Пронајдете го вистинскиот мајстор
+                и испратете барање за потребната услуга.
+            </p>
+
+            <a class="button" th:href="@{/uslugi}">
+                Пронајди услуга →
+            </a>
+
+        </div>
+
+        <div class="hero-aside">
+
+            <h2>За вашиот дом</h2>
+
+            <div class="hero-feature">
+                <div class="feature-icon">⌕</div>
+                <div>
+                    <strong>Преглед на услуги</strong>
+                    <p>Пребарувајте ги понудите.</p>
+                </div>
+            </div>
+
+            <div class="hero-feature">
+                <div class="feature-icon">▦</div>
+                <div>
+                    <strong>Резервирање термин</strong>
+                    <p>Изберете достапно време.</p>
+                </div>
+            </div>
+
+        </div>
+
     </section>
-  </main>
+
+
+    <!-- HANDYMAN HOMEPAGE -->
+
+    <section class="hero" th:if="${isMajstor}">
+
+        <div>
+
+            <p class="eyebrow">Панел за мајстори</p>
+
+            <h1>
+                Добредојдовте,
+                <span th:text="${najavenKorisnik.ime}"></span>!
+            </h1>
+
+            <p>
+                Управувајте со пристигнатите барања,
+                испратете понуди и организирајте ги
+                вашите услуги.
+            </p>
+
+            <a class="button" th:href="@{/majstor/baranja}">
+                Прегледај барања →
+            </a>
+
+        </div>
+
+        <div class="hero-aside">
+
+            <h2>Вашите барања</h2>
+
+            <div class="hero-feature">
+                <div class="feature-icon">▤</div>
+                <div>
+                    <strong>Пристигнати барања</strong>
+                    <p>Прегледајте ги барањата од клиентите.</p>
+                </div>
+            </div>
+
+            <div class="hero-feature">
+                <div class="feature-icon">✓</div>
+                <div>
+                    <strong>Испраќање понуди</strong>
+                    <p>Предложете цена и времетраење.</p>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- INFORMATION FOR GUESTS AND CLIENTS -->
+
+    <section class="section-heading"
+             th:if="${najavenKorisnik == null or isKlient}">
+
+        <h2>Како функционира?</h2>
+
+    </section>
+
+    <div class="steps-grid"
+         th:if="${najavenKorisnik == null or isKlient}">
+
+        <article class="step-card">
+            <div class="step-number">01</div>
+            <h3>Пронајдете услуга</h3>
+            <p>Разгледајте ги понудите на мајсторите.</p>
+        </article>
+
+        <article class="step-card">
+            <div class="step-number">02</div>
+            <h3>Изберете термин</h3>
+            <p>Одберете достапен датум и време.</p>
+        </article>
+
+        <article class="step-card">
+            <div class="step-number">03</div>
+            <h3>Испратете барање</h3>
+            <p>Внесете адреса и опис на проблемот.</p>
+        </article>
+
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
 </body>
 </html>

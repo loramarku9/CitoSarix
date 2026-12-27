@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
+import mk.finki.citosarix.model.NajavenKorisnik;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import java.time.LocalDate;
 
@@ -52,9 +54,10 @@ public class RezervacijaController {
             @RequestParam("broj") String broj,
             @RequestParam("grad") String grad,
             @RequestParam(name = "opisProblem", defaultValue = "") String opisProblem,
+            @AuthenticationPrincipal NajavenKorisnik korisnik,
             RedirectAttributes redirectAttributes) {
 
-        Long klientId = 4L;
+        Long klientId = korisnik.getId();
 
         try {
             String[] delovi = termin.split(";", 2);

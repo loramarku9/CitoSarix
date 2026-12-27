@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="mk" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -6,23 +7,32 @@
     <title>Услуги | CitoSarix</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
+
 <body>
 
-<header>
-    <a class="brand" href="/">Cito<span>Sarix</span></a>
-</header>
+<header th:replace="~{fragments/layout :: header('services')}"></header>
 
 <main>
 
-    <h1>Достапни услуги</h1>
-    <form method="get" th:action="@{/uslugi}" class="filter-form">
+    <section class="page-heading">
+        <h1>Пронајдете услуга</h1>
+        <p>
+            Прегледајте ги достапните услуги и
+            изберете го соодветниот мајстор.
+        </p>
+    </section>
+
+    <form method="get"
+          th:action="@{/uslugi}"
+          class="filter-form">
 
         <div class="filter-field">
             <label for="search">Пребарај услуга</label>
+
             <input type="text"
                    id="search"
                    name="search"
-                   placeholder="Внесете назив на услуга..."
+                   placeholder="Која услуга ви е потребна?"
                    th:value="${search}">
         </div>
 
@@ -42,7 +52,9 @@
             </select>
         </div>
 
-        <button type="submit" class="button">Пребарај</button>
+        <button type="submit" class="button">
+            Пребарај
+        </button>
 
         <a th:href="@{/uslugi}" class="reset-link">
             Исчисти
@@ -50,15 +62,29 @@
 
     </form>
 
-    <p th:text="'Пронајдени услуги: ' + ${#lists.size(ponudi)}"></p>
-
-    <p th:if="${#lists.isEmpty(ponudi)}">
-        Не се пронајдени услуги кои одговараат на вашето пребарување.
+    <p class="results-count"
+       th:text="'Пронајдени услуги: ' + ${#lists.size(ponudi)}">
     </p>
+
+    <div class="empty-state"
+         th:if="${#lists.isEmpty(ponudi)}">
+
+        <h2>Нема пронајдени услуги</h2>
+
+        <p>
+            Обидете се со друг назив или категорија.
+        </p>
+
+        <a class="secondary-button" th:href="@{/uslugi}">
+            Прикажи ги сите услуги
+        </a>
+
+    </div>
 
     <div class="services-grid">
 
-        <article class="service-card" th:each="ponuda : ${ponudi}">
+        <article class="service-card"
+                 th:each="ponuda : ${ponudi}">
 
             <span class="category"
                   th:text="${ponuda.kategorija()}">
@@ -66,18 +92,45 @@
 
             <h2 th:text="${ponuda.nazivUsluga()}"></h2>
 
-            <p>
-                <strong>Мајстор:</strong>
-                <span th:text="${ponuda.imeMajstor() + ' ' + ponuda.prezimeMajstor()}"></span>
-            </p>
-            <p>
-                <strong>Локација:</strong>
-                <span th:text="${ponuda.lokacijaRabotenje()}"></span>
-            </p>
+            <div class="provider-name"
+                 th:text="${ponuda.imeMajstor() + ' ' + ponuda.prezimeMajstor()}">
+            </div>
 
-            <p>
-                <strong>Искуство:</strong>
-                <span th:text="${ponuda.godiniIskustvo()} + ' години'"></span>
+            <p th:text="${ponuda.lokacijaRabotenje()}"></p>
+
+            <div class="service-meta">
+
+                <div class="meta-item">
+                    <span>Искуство</span>
+
+                    <strong th:text="${ponuda.godiniIskustvo()} + ' години'">
+                    </strong>
+                </div>
+
+                <div class="meta-item">
+                    <span>Времетраење</span>
+
+                    <strong th:text="${ponuda.procenetoVremetraenje()} + ' мин.'">
+                    </strong>
+                </div>
+
+                <div class="meta-item">
+                    <span>Оценка</span>
+
+                    <strong class="rating"
+                            th:if="${ponuda.prosecnaOcena() != null}"
+                            th:text="'★ ' + ${ponuda.prosecnaOcena()} + ' / 10'">
+                    </strong>
+
+                    <strong th:if="${ponuda.prosecnaOcena() == null}">
+                        Нема оценки
+                    </strong>
+                </div>
+
+            </div>
+
+            <p th:if="${ponuda.opisPonuda() != null}"
+               th:text="${ponuda.opisPonuda()}">
             </p>
 
             <p>
@@ -85,40 +138,30 @@
                 <span th:text="${ponuda.opisMajstor()}"></span>
             </p>
 
-            <p>
-                <strong>Просечна оценка:</strong>
+            <div class="card-bottom">
 
-                <span th:if="${ponuda.prosecnaOcena() != null}"
-                      th:text="${ponuda.prosecnaOcena()} + ' / 5'">
-    </span>
+                <span class="price-label">Ориентациона цена</span>
 
-                <span th:if="${ponuda.prosecnaOcena() == null}">
-        Сè уште нема оценки
-    </span>
-            </p>
+                <div class="price"
+                     th:text="${ponuda.orientacionaCena()} + ' ден.'">
+                </div>
 
-            <p>
-                <strong>Времетраење:</strong>
-                <span th:text="${ponuda.procenetoVremetraenje()} + ' мин.'"></span>
-            </p>
+                <a class="button"
+                   th:href="@{/rezervacija/{id}(id=${ponuda.ponudaId()})}"
+                   th:text="${najavenKorisnik == null}
+        ? 'Најави се за резервација →'
+        : 'Резервирај услуга →'">
+                </a>
 
-            <p th:if="${ponuda.opisPonuda() != null}"
-               th:text="${ponuda.opisPonuda()}">
-            </p>
-
-            <div class="price"
-                 th:text="${ponuda.orientacionaCena()} + ' ден.'">
             </div>
-            <a class="button"
-               th:href="@{/rezervacija/{id}(id=${ponuda.ponudaId()})}">
-                Резервирај услуга
-            </a>
 
         </article>
 
     </div>
 
 </main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 
 </body>
 </html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<header class="site-header" th:fragment="header(active)">
+
+    <div class="header-inner">
+
+        <a class="brand" th:href="@{/}">
+            <img class="brand-logo"
+                 th:src="@{/css/images/logo.png}"
+                 alt="CitoSarix">
+        </a>
+
+        <nav aria-label="Главна навигација">
+
+            <a th:href="@{/}"
+               th:classappend="${active == 'home'} ? 'active' : ''">
+                Почетна
+            </a>
+
+            <a th:if="${najavenKorisnik == null or isKlient}"
+               th:href="@{/uslugi}"
+               th:classappend="${active == 'services'} ? 'active' : ''">
+                Услуги
+            </a>
+
+            <a th:if="${isKlient}"
+               th:href="@{/klient/rezervacii}"
+               th:classappend="${active == 'reservations'} ? 'active' : ''">
+                Мои резервации
+            </a>
+
+            <a th:if="${isMajstor}"
+               th:href="@{/majstor/baranja}"
+               th:classappend="${active == 'requests'} ? 'active' : ''">
+                Пристигнати барања
+            </a>
+
+        </nav>
+
+        <div class="account-actions">
+
+            <a th:if="${najavenKorisnik == null}"
+               class="button"
+               th:href="@{/login}">
+                Најави се
+            </a>
+
+            <div th:if="${najavenKorisnik != null}"
+                 class="user-profile">
+
+                <div class="user-avatar"
+                     th:text="${#strings.substring(najavenKorisnik.ime, 0, 1)}">
+                </div>
+
+                <div>
+                    <strong th:text="${najavenKorisnik.ime}"></strong>
+
+                    <span class="user-role"
+                          th:text="${isMajstor} ? 'Мајстор' : 'Клиент'">
+                    </span>
+                </div>
+
+            </div>
+
+            <form th:if="${najavenKorisnik != null}"
+                  th:action="@{/logout}"
+                  method="post">
+
+                <button type="submit" class="secondary-button">
+                    Одјави се
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</header>
+
+<footer class="site-footer" th:fragment="footer">
+
+    <div class="footer-inner">
+
+        <a th:href="@{/}">
+            <img class="footer-logo"
+                 th:src="@{/css/images/logo.png}"
+                 alt="CitoSarix">
+        </a>
+
+        <div class="footer-links">
+
+            <a th:if="${najavenKorisnik == null or isKlient}"
+               th:href="@{/uslugi}">
+                Услуги
+            </a>
+            <a th:if="${isKlient}"
+               th:href="@{/klient/rezervacii}"
+               th:classappend="${active == 'reservations'} ? 'active' : ''">
+                Мои резервации
+            </a>
+
+            <a th:if="${isMajstor}"
+               th:href="@{/majstor/baranja}">
+                Пристигнати барања
+            </a>
+
+            <a th:href="@{/setup/database}">
+                Статус на системот
+            </a>
+
+        </div>
+
+        <p>© 2026 CitoSarix</p>
+
+    </div>
+
+</footer>
+
+</body>
+</html>
